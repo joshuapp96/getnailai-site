@@ -3,143 +3,479 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<!--
+  Invite landing page. Hand-written here; scripts/buildLegalSite.ts in the app
+  repo does not generate or overwrite /i/ (it only writes 404.html, which sends
+  /i/CODE on to /i/?c=CODE, because GitHub Pages has no rewrites).
+
+  Link to share: https://getnailai.app/i/?c=CODE   (optional &n=FirstName)
+  The /i/CODE form works for people but previews poorly in chats: a preview
+  robot gets the 404 page, not this one. Share the ?c= form.
+
+  No tracking scripts, no cookies, no outside requests. Fonts (Playfair Display
+  and Urbanist, both SIL Open Font License) and the QR code script
+  (qrcode-generator, MIT) are served from /i/assets/.
+
+  If PING_URL is ever set in the script below, add its origin to connect-src.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#FBE4E8">
-<meta name="description" content="Your friend invited you to NailAI. Try any nail look on your own hand.">
+<meta name="theme-color" content="#FFDCE7">
+<title>You're invited to NailAI</title>
+<meta name="description" content="Try any nail look on your own hand. Your friend sent you an invite to NailAI.">
+<!-- Link previews (iMessage, WhatsApp, Instagram). One image for every code: a static host cannot make one per code. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NailAI">
+<meta property="og:url" content="https://getnailai.app/i/">
 <meta property="og:title" content="You're invited to NailAI">
 <meta property="og:description" content="Try any nail look on your own hand.">
-<title>NailAI invite</title>
+<meta property="og:image" content="https://getnailai.app/i/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The NailAI cat next to a hand shown before and after a nail try-on. Try any nail look on your own hand.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="You're invited to NailAI">
+<meta name="twitter:description" content="Try any nail look on your own hand.">
+<meta name="twitter:image" content="https://getnailai.app/i/og.jpg">
 <link rel="icon" href="data:,">
-<!--
-  Invite landing page. Hand-written: scripts/buildLegalSite.ts in the app repo
-  does not generate or overwrite it. Link form: https://getnailai.app/i/?c=CODE
-  (GitHub Pages has no rewrites; /i/CODE reaches this page through the
-  redirect in 404.html). No tracking, no cookies, no outside requests.
-  The code is checked (6 letters or digits) and only ever set as text.
--->
+<link rel="preload" href="assets/urbanist-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/playfair-800i.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Urbanist";font-weight:800;font-style:normal;font-display:swap;src:url(assets/urbanist-800.woff2) format("woff2")}
+@font-face{font-family:"Urbanist";font-weight:600;font-style:normal;font-display:swap;src:url(assets/urbanist-600.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:800;font-style:italic;font-display:swap;src:url(assets/playfair-800i.woff2) format("woff2")}
 :root{
-  --ground-top:#FFF0F5; --ground-bottom:#FBE4E8; --card:rgba(255,255,255,.72); --card-edge:rgba(255,255,255,.9);
-  --ink:#1F1F1F; --slate:#6B7280; --rose:#B8646E; --rose-soft:#F2A3AD; --pill:#1F1F1F; --pill-ink:#FFFFFF;
+  --ground-top:#FFDCE7; --ground-bottom:#FFB5CD; --ink:#24161C; --ink-soft:#5B4750;
+  --rose:#C8386A; --rose-deep:#A82A58; --blush:#FFE9F0; --white:#FFFFFF;
+  --card-shadow:0 18px 40px rgba(200,60,110,.22),0 0 0 1px rgba(255,255,255,.9);
+  --sans:"Urbanist",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0}
 body{
-  background:linear-gradient(180deg,var(--ground-top) 0%,var(--ground-bottom) 100%) fixed;
+  min-height:100vh;color:var(--ink);font:600 1rem/1.45 var(--sans);
+  background:radial-gradient(120% 420px at 50% 300px,rgba(255,255,255,.8) 0%,rgba(255,255,255,0) 100%),linear-gradient(180deg,var(--ground-top) 0%,var(--ground-bottom) 100%);
   background-color:var(--ground-bottom);
-  color:var(--ink);
-  font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  -webkit-text-size-adjust:100%;
 }
-main{
-  max-width:440px;margin:0 auto;min-height:100vh;min-height:100dvh;
-  padding:max(40px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom));
-  display:flex;flex-direction:column;justify-content:center;gap:24px;
-}
-.brand{margin:0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:44px;line-height:1.05;letter-spacing:-.01em}
-.line{margin:4px 0 0;font-size:19px;color:var(--ink)}
-.card{
-  background:var(--card);border:1px solid var(--card-edge);border-radius:24px;padding:24px 20px;
-  box-shadow:0 8px 24px rgba(184,100,110,.12);text-align:center;
-}
-.kicker{margin:0;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--rose)}
-.code{
-  margin:12px 0 16px;font:600 44px/1.1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  letter-spacing:.16em;padding-left:.16em;word-break:break-all;color:var(--ink);
-  user-select:all;-webkit-user-select:all;
-}
-.copy{
-  appearance:none;border:1.5px solid var(--rose);background:transparent;color:var(--rose);
-  font-family:inherit;font-weight:600;font-size:16px;line-height:1;padding:12px 24px;border-radius:999px;min-height:44px;cursor:pointer;
-}
-.copy:active{transform:scale(.98)}
-.copy:focus-visible,.store:focus-visible{outline:3px solid var(--rose-soft);outline-offset:3px}
-.store{
-  display:flex;align-items:center;justify-content:center;min-height:56px;padding:16px 24px;border-radius:999px;
-  background:var(--pill);color:var(--pill-ink);text-decoration:none;font-weight:600;font-size:17px;text-align:center;
-}
-.note{margin:0;color:var(--slate);font-size:15px;text-align:center}
-.missing{margin:0;color:var(--slate);font-size:16px}
 [hidden]{display:none!important}
-@media (max-width:360px){.code{font-size:36px}.brand{font-size:38px}}
+img{display:block;max-width:100%}
+main{max-width:27.5rem;margin:0 auto;padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(2rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
+
+/* ---------- above the fold ---------- */
+.hero{text-align:center}
+.from{display:inline-block;margin:.25rem 0 0;padding:.4rem .9rem;border-radius:99rem;background:rgba(255,255,255,.7);font-weight:800;font-size:.875rem;line-height:1.2;letter-spacing:.01em}
+h1{margin:.85rem 0 0;line-height:1;font-weight:800}
+h1 span{display:block}
+.hs{font-family:var(--sans);font-size:clamp(1.6rem,7.8vw,2.2rem);letter-spacing:-.025em}
+.hp{font-family:var(--serif);font-style:italic;font-size:clamp(2.1rem,10.4vw,3rem);letter-spacing:-.02em;margin-top:.1em;padding-bottom:.08em;white-space:nowrap}
+
+/* The cat looks over the top edge of the code card. One cat, behind the card, never tappable. */
+.stage{position:relative;margin-top:7.5rem}
+.cat{position:absolute;left:50%;bottom:100%;width:190px;height:199px;margin:0 0 -6px -95px;pointer-events:none;
+  transform-origin:50% 100%;animation:rise .6s cubic-bezier(.2,.9,.3,1.2) .15s both}
+.cat img{position:absolute;inset:0;width:190px;height:199px;max-width:none;transition:opacity .14s linear}
+.cat .fx{opacity:0}
+.cat.react .idle{opacity:0}
+.cat.react .fx{opacity:1}
+@keyframes rise{from{transform:translateY(62%)}to{transform:translateY(0)}}
+.spark{position:absolute;opacity:0;pointer-events:none}
+.spark path{fill:#fff}
+.s1{left:calc(50% - 128px);top:-86px;width:22px}
+.s2{left:calc(50% + 104px);top:-104px;width:30px}
+.s3{left:calc(50% + 122px);top:-44px;width:14px}
+.stage.yay .spark{animation:twinkle .9s ease-out both}
+.stage.yay .s2{animation-delay:.12s}.stage.yay .s3{animation-delay:.24s}
+@keyframes twinkle{0%{opacity:0;transform:scale(.2) rotate(-20deg)}40%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(.7) rotate(15deg)}}
+
+.card{position:relative;z-index:1;background:var(--white);border-radius:1.75rem;box-shadow:var(--card-shadow);padding:1rem 1.1rem 1.05rem;text-align:left}
+.kicker{margin:0;font-weight:800;font-size:.75rem;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:var(--rose-deep)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.35rem}
+.code{margin:0;font-weight:800;font-size:clamp(2rem,10.5vw,2.6rem);line-height:1.1;letter-spacing:.1em;white-space:nowrap;user-select:all;-webkit-user-select:all}
+button{font:inherit;color:inherit}
+.copy{flex:none;appearance:none;border:0;border-radius:99rem;background:var(--blush);color:var(--ink);font-weight:800;font-size:1rem;line-height:1;min-height:2.75rem;min-width:5.6rem;padding:.75rem 1.15rem;cursor:pointer;transition:background-color .15s,color .15s,transform .1s}
+.copy:active{transform:scale(.96)}
+.copy.done{background:var(--ink);color:var(--white)}
+.gift{margin:.7rem 0 0;font-size:.95rem;line-height:1.35;color:var(--ink-soft)}
+.gift b{font-weight:800;color:var(--ink)}
+.nocode{margin:.4rem 0 0;font-size:1rem;line-height:1.4;color:var(--ink-soft)}
+.status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.store{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.6rem;margin-top:.9rem;padding:.9rem 1.25rem;border-radius:99rem;background:var(--ink);color:var(--white);
+  text-decoration:none;font-weight:800;font-size:1.0625rem;line-height:1.2;text-align:center;box-shadow:0 14px 28px rgba(120,30,70,.28);transition:transform .1s}
+.store:active{transform:scale(.98)}
+.store svg{flex:none;width:1.1em;height:1.1em}
+.saved{margin:.6rem 0 0;font-size:.8125rem;line-height:1.35;color:var(--ink-soft);min-height:1.1rem}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:99rem}
+.store:focus-visible{outline-color:var(--rose-deep)}
+
+/* ---------- desktop: QR code of this same link ---------- */
+.qr{display:none}
+
+/* ---------- below the fold ---------- */
+.proofs{display:grid;gap:3rem;margin-top:3.5rem}
+.proof{text-align:center}
+h2{margin:0;font-weight:800;line-height:1.05}
+h2 span{display:block}
+h2 .hs{font-size:1.5rem}
+h2 .hp{font-size:2.1rem;white-space:normal}
+.proof p,.lead{margin:.6rem auto 0;max-width:21rem;font-size:1rem;color:var(--ink-soft)}
+.shot{margin:1.1rem auto 0;max-width:21.5rem;padding:.5rem;background:var(--white);border-radius:1.9rem;box-shadow:var(--card-shadow)}
+.shot img{width:100%;height:auto;border-radius:1.45rem}
+.how{margin-top:3.5rem;text-align:center}
+.steps{list-style:none;margin:1.1rem 0 0;padding:.4rem 1.1rem;background:var(--white);border-radius:1.75rem;box-shadow:var(--card-shadow);text-align:left;counter-reset:step}
+.steps li{display:grid;grid-template-columns:2.25rem 1fr;gap:.85rem;align-items:start;padding:.95rem 0;counter-increment:step}
+.steps li+li{border-top:1px solid #F6DDE5}
+.steps li::before{content:counter(step);display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--blush);font-weight:800;font-size:1rem}
+.steps b{display:block;font-weight:800;font-size:1.0625rem;line-height:1.25}
+.steps span{display:block;margin-top:.15rem;font-size:.95rem;line-height:1.4;color:var(--ink-soft)}
+.steps .c{display:inline;margin:0;font-weight:800;color:var(--ink);letter-spacing:.04em}
+.again{margin-top:1.5rem}
+footer{margin-top:2.5rem;text-align:center;font-size:.8125rem;line-height:1.5;color:var(--ink-soft)}
+footer p{margin:0 auto .6rem;max-width:22rem}
+footer a{color:var(--ink);font-weight:800;text-decoration:underline;text-underline-offset:2px;margin:0 .5rem;display:inline-block;padding:.5rem 0}
+footer a:focus-visible{border-radius:4px}
+
+@media (max-height:640px){.stage{margin-top:7rem}h1{margin-top:.6rem}}
+@media (min-width:900px){
+  main{max-width:66rem;padding-top:3.5rem;padding-bottom:4rem}
+  .hero{display:grid;grid-template-columns:27.5rem 19rem;gap:5rem;justify-content:center;align-items:center}
+  .hs{font-size:2.5rem}.hp{font-size:3.4rem}
+  .proofs{grid-template-columns:repeat(3,1fr);gap:2.5rem;margin-top:6rem;align-items:start}
+  .how{max-width:34rem;margin:6rem auto 0}
+}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  .js .qr{display:block;background:var(--white);border-radius:1.75rem;box-shadow:var(--card-shadow);padding:1.5rem;text-align:center}
+  .qr svg{display:block;width:100%;height:auto}
+  .qr p{margin:1rem 0 0;font-weight:800;font-size:1.0625rem;line-height:1.3}
+  .qr small{display:block;margin-top:.25rem;font-weight:600;font-size:.875rem;color:var(--ink-soft)}
+}
+@media (prefers-reduced-motion:reduce){
+  .cat{animation:none}
+  .cat img,.copy,.store{transition:none}
+  .stage.yay .spark{animation:none}
+}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <h1 class="brand">NailAI</h1>
-    <p class="line">Try any nail look on your own hand</p>
-  </header>
+  <div class="hero">
+    <div class="pitch">
+      <p class="from" id="from">You're invited to NailAI</p>
+      <h1><span class="hs">Try Any Nail Look</span><span class="hp">on Your Own Hand</span></h1>
 
-  <section class="card" aria-labelledby="code-label">
-    <p class="kicker" id="code-label">Your friend's invite code</p>
-    <div id="with-code" hidden>
-      <p class="code" id="code"></p>
-      <button class="copy" id="copy" type="button">Copy code</button>
-      <p class="note" id="copied" role="status" aria-live="polite"></p>
+      <div class="stage" id="stage">
+        <div class="cat" id="cat" aria-hidden="true">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="assets/cat-still.webp">
+            <img class="idle" src="assets/cat-idle.webp" width="190" height="199" alt="" fetchpriority="high" decoding="async">
+          </picture>
+          <img class="fx" id="fx" width="190" height="199" alt="" decoding="async">
+        </div>
+        <svg class="spark s1" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2C25 15 33 23 46 24 33 25 25 33 24 46 23 33 15 25 2 24 15 23 23 15 24 2Z"/></svg>
+        <svg class="spark s2" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2C25 15 33 23 46 24 33 25 25 33 24 46 23 33 15 25 2 24 15 23 23 15 24 2Z"/></svg>
+        <svg class="spark s3" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2C25 15 33 23 46 24 33 25 25 33 24 46 23 33 15 25 2 24 15 23 23 15 24 2Z"/></svg>
+
+        <section class="card" aria-labelledby="code-label">
+          <p class="kicker" id="code-label">Your invite code</p>
+          <div id="with-code" hidden>
+            <div class="row">
+              <p class="code" id="code"></p>
+              <button class="copy" id="copy" type="button" aria-label="Copy invite code">Copy</button>
+            </div>
+            <p class="gift" id="gift">Enter it in the app for bonus try-ons.</p>
+          </div>
+          <p class="nocode" id="no-code">This link has no invite code. You can still get NailAI, and ask your friend to send the link again.</p>
+          <noscript><style>#no-code{display:none}</style><p class="nocode">Your code is the 6 letters and numbers at the end of this page's link.</p></noscript>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <!-- App Store campaign link. ct=invite labels installs that came from invite pages in App Store Connect
+           (App Analytics > Sources > Campaigns): totals only, nothing about a person. Apple only counts a
+           campaign when the provider token is present too: add &pt=PROVIDER_ID (App Store Connect > Users and
+           Access, or the campaign link generator) once it is known; it is not in the repo docs. -->
+      <a class="store" id="store" href="https://apps.apple.com/app/id6799141586?ct=invite&amp;mt=8">Get NailAI on the App Store
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <p class="saved" id="saved"></p>
     </div>
-    <p class="missing" id="no-code">This link has no invite code. Ask your friend to send it again.</p>
+
+    <aside class="qr" id="qr" aria-label="Open this invite on your iPhone">
+      <div id="qr-code"></div>
+      <p>Scan with your iPhone camera<small>NailAI is an iPhone app. The code opens this invite.</small></p>
+    </aside>
+  </div>
+
+  <div class="proofs">
+    <section class="proof">
+      <h2><span class="hs">See It on Your Hand</span><span class="hp">Before the Salon</span></h2>
+      <p>Take a photo of your hand, pick a look, and see it on your own nails.</p>
+      <div class="shot"><img src="assets/proof-tryon.webp" width="720" height="747" loading="lazy" decoding="async" alt="NailAI try-on: the same hand with bare nails on the left and a red holiday nail design on the right."></div>
+    </section>
+    <section class="proof">
+      <h2><span class="hs">Describe a Design</span><span class="hp">and See It</span></h2>
+      <p>Type the nails you have in mind and NailAI designs them for you.</p>
+      <div class="shot"><img src="assets/proof-design.webp" width="680" height="755" loading="lazy" decoding="async" alt="NailAI's AI designer: the request &quot;Short tortoiseshell French tips&quot; and the nail design it made."></div>
+    </section>
+    <section class="proof">
+      <h2><span class="hs">A Little Nail Care</span><span class="hp">Every Day</span></h2>
+      <p>A simple daily routine, a few minutes at a time.</p>
+      <div class="shot"><img src="assets/proof-care.webp" width="680" height="691" loading="lazy" decoding="async" alt="A day of a NailAI care plan with short steps, two of them checked off."></div>
+    </section>
+  </div>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title"><span class="hs">How It</span><span class="hp">Works</span></h2>
+    <ol class="steps">
+      <li><div><b>Get NailAI</b><span>Download it from the App Store on your iPhone.</span></div></li>
+      <li><div><b>Try a look on your own hand</b><span>Take a photo of your hand and pick any look.</span></div></li>
+      <li><div><b>Enter your code</b><span id="step3">In the app, go to Me &gt; Invite friends and enter your invite code.</span></div></li>
+    </ol>
+    <a class="store again" id="store2" href="https://apps.apple.com/app/id6799141586?ct=invite&amp;mt=8">Get NailAI on the App Store
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </section>
 
-  <a class="store" href="https://apps.apple.com/app/id6799141586">Get NailAI on the App Store</a>
-  <p class="note">Enter the code in the app under Me &gt; Invite friends.</p>
+  <footer>
+    <p id="terms">Bonus try-ons are added after your first try-on. One invite code per person.</p>
+    <a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a><a href="/support">Support</a>
+  </footer>
 </main>
 <script>
 (function () {
   'use strict';
-  // A code is exactly 6 letters or digits. Anything else is ignored, and the
-  // code is only ever written with textContent, never as HTML.
-  var CODE = /^[A-Z0-9]{6}$/;
+
+  /* =====================================================================
+     INVITE PROGRAM NUMBERS: the one place to change them.
+     Source: docs/REWARDS_PROGRAM_PLAN.md in the app repo (server settings
+     REWARDS_FRIEND_BONUS and REWARD_REDEEM_WINDOW_DAYS). The page says
+     nothing about numbers without this constant.
+       friendBonusTryOns: what the invited friend gets, after her first
+                          try-on. 0 = the friend bonus is switched off; the
+                          page then promises nothing.
+       redeemWindowDays:  how long after first opening the app she can enter
+                          a code. 0 = say nothing about a time limit.
+     ===================================================================== */
+  var INVITE = { friendBonusTryOns: 2, redeemWindowDays: 7 };
+
+  /* Open counter, off for now (the endpoint does not exist yet).
+     When PING_URL is set, the page sends ONE request per page load:
+       POST <PING_URL>
+       Content-Type: text/plain;charset=UTF-8     (a "simple" request: no CORS preflight)
+       body: {"code":"MAYA7K"}
+     Nothing else: no cookie, no identifier, no name, no referrer (the page sets
+     referrer=no-referrer). The server should answer 204, count the open for that
+     code, and not store the IP address. Remember to add the endpoint's origin to
+     connect-src in the Content-Security-Policy at the top of this file. */
+  var PING_URL = '';
+
+  var SITE = 'https://getnailai.app';
+  var CLIPS = { clap: { src: 'assets/cat-clap.webp', ms: 2750 }, hop: { src: 'assets/cat-hop.webp', ms: 4200 } };
+  var STILL_WOW = 'assets/cat-wow.webp';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var params;
+  try { params = new URLSearchParams(window.location.search); } catch (e) { params = null; }
+  function param(name) { try { return (params && params.get(name)) || ''; } catch (e) { return ''; } }
+
+  // A code is exactly 6 letters or digits. Anything else is ignored. Values from
+  // the link are only ever written with textContent, never as HTML.
   function readCode() {
-    var raw = '';
-    try { raw = new URLSearchParams(window.location.search).get('c') || ''; } catch (e) { raw = ''; }
+    var raw = param('c');
     if (!raw) {
-      var match = window.location.pathname.match(/^\/i\/([A-Za-z0-9]{6})\/?$/);
-      raw = match ? match[1] : '';
+      var m = window.location.pathname.match(/^\/i\/([A-Za-z0-9]{6})\/?$/);
+      raw = m ? m[1] : '';
     }
     var code = String(raw).trim().toUpperCase();
-    return CODE.test(code) ? code : null;
+    return /^[A-Z0-9]{6}$/.test(code) ? code : null;
   }
-  var code = readCode();
-  if (!code) return;
-  document.getElementById('code').textContent = code;
-  document.getElementById('with-code').hidden = false;
-  document.getElementById('no-code').hidden = true;
-  document.title = 'NailAI invite ' + code;
+  // Optional first name of the inviter: letters, spaces, hyphen, apostrophe; 20 characters at most.
+  function readName() {
+    var raw = String(param('n')).trim();
+    if (!raw || raw.length > 20) return null;
+    var ok;
+    try { ok = new RegExp("^[\\p{L}][\\p{L}\\p{M}' -]*$", 'u').test(raw); } catch (e) { ok = /^[A-Za-z][A-Za-z' -]*$/.test(raw); }
+    return ok ? raw : null;
+  }
 
-  var button = document.getElementById('copy');
-  var status = document.getElementById('copied');
-  var timer = null;
-  function done(ok) {
-    button.textContent = ok ? 'Copied' : 'Copy code';
-    status.textContent = ok ? 'Code copied.' : 'Press and hold the code to copy it.';
-    clearTimeout(timer);
-    timer = setTimeout(function () { button.textContent = 'Copy code'; status.textContent = ''; }, 2500);
+  var code = readCode();
+  var name = readName();
+  var bonus = INVITE.friendBonusTryOns > 0 ? INVITE.friendBonusTryOns : 0;
+  var bonusText = bonus + (bonus === 1 ? ' bonus try-on' : ' bonus try-ons');
+  var link = SITE + '/i/' + (code ? '?c=' + code : '');
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  document.documentElement.className += ' js';
+
+  // ---------- words ----------
+  if (code) {
+    $('from').textContent = (name || 'Your friend') + ' invited you to NailAI';
+    $('code').textContent = code;
+    $('with-code').hidden = false;
+    $('no-code').hidden = true;
+    var gift = $('gift');
+    gift.textContent = '';
+    if (bonus) {
+      var b = document.createElement('b');
+      b.textContent = bonusText;
+      gift.appendChild(b);
+      gift.appendChild(document.createTextNode(' after your first try-on.'));
+    } else {
+      gift.textContent = 'Enter it in the app under Me > Invite friends.';
+    }
+    var step = $('step3');
+    step.textContent = 'In the app, go to Me > Invite friends and enter ';
+    var c = document.createElement('b');
+    c.className = 'c';
+    c.textContent = code;
+    step.appendChild(c);
+    step.appendChild(document.createTextNode(
+      (INVITE.redeemWindowDays > 0 ? ' in your first ' + INVITE.redeemWindowDays + ' days' : '') + '.' +
+      (bonus ? ' Your ' + bonusText + ' arrive after your first try-on.' : '')));
+    $('saved').textContent = 'Tapping the button also copies your invite, so you can paste it in the app.';
   }
-  function fallbackCopy() {
-    var field = document.createElement('textarea');
-    field.value = code;
-    field.setAttribute('readonly', '');
-    field.style.position = 'fixed';
-    field.style.opacity = '0';
-    document.body.appendChild(field);
-    field.select();
-    field.setSelectionRange(0, code.length);
+  else $('code-label').textContent = 'Your invite';
+  if (!bonus) $('terms').textContent = 'One invite code per person.';
+
+  // ---------- clipboard ----------
+  // Synchronous copy first: it finishes inside the tap, before the browser leaves for the App Store.
+  function copyNow(text) {
     var ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    document.body.removeChild(field);
+    try {
+      var field = document.createElement('textarea');
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.setAttribute('aria-hidden', 'true');
+      field.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+      document.body.appendChild(field);
+      field.select();
+      field.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(field);
+    } catch (e) { ok = false; }
+    if (!ok) {
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(function () {}); ok = true; } } catch (e2) { ok = false; }
+    }
     return ok;
   }
-  button.addEventListener('click', function () {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(function () { done(true); }, function () { done(fallbackCopy()); });
+
+  // ---------- the cat ----------
+  // Idle: she looks over the card and blinks. Copy: a happy clap. App Store tap: a hop, paws on cheeks.
+  // The clips are fetched after the page has loaded (never on a data-saver connection, never with
+  // Reduce Motion, where a still is shown), and each play gets a fresh blob URL so it starts at frame 1.
+  var cat = $('cat'), fx = $('fx'), stage = $('stage');
+  var blobs = {}, wanted = false, timer = null, liveUrl = null;
+  function fetchClips() {
+    if (wanted || reduceMotion) return;
+    wanted = true;
+    var conn = navigator.connection;
+    if (conn && conn.saveData) return;
+    Object.keys(CLIPS).forEach(function (key) {
+      try {
+        fetch(CLIPS[key].src).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) blobs[key] = b; }).catch(function () {});
+      } catch (e) {}
+    });
+  }
+  function rest() {
+    clearTimeout(timer);
+    cat.classList.remove('react');
+    stage.classList.remove('yay');
+    if (liveUrl) { try { URL.revokeObjectURL(liveUrl); } catch (e) {} liveUrl = null; }
+  }
+  function react(key) {
+    rest();
+    var src;
+    if (reduceMotion || !blobs[key]) {
+      // Reduce Motion, data saver, or the clip is not here yet: the still pose, no waiting.
+      src = STILL_WOW;
+      if (!reduceMotion) fetchClips();
     } else {
-      done(fallbackCopy());
+      liveUrl = URL.createObjectURL(blobs[key]);
+      src = liveUrl;
     }
-  });
+    fx.onload = function () {
+      cat.classList.add('react');
+      void stage.offsetWidth;
+      stage.classList.add('yay');
+    };
+    fx.src = src;
+    timer = setTimeout(rest, src === STILL_WOW ? 2200 : CLIPS[key].ms);
+  }
+  if (document.readyState === 'complete') setTimeout(fetchClips, 600);
+  else window.addEventListener('load', function () { setTimeout(fetchClips, 600); });
+  window.addEventListener('pointerdown', fetchClips, { once: true, passive: true });
+  // Back from the App Store (or from the page cache): the cat is idle again.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) rest(); });
+
+  // ---------- Copy ----------
+  var copy = $('copy'), status = $('status'), copyTimer = null;
+  if (code) {
+    copy.addEventListener('click', function () {
+      var ok = copyNow(code);
+      copy.textContent = ok ? 'Copied' : 'Copy';
+      copy.classList.toggle('done', ok);
+      status.textContent = ok ? 'Code ' + code.split('').join(' ') + ' copied.' : 'Press and hold the code to copy it.';
+      if (ok) react('clap');
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { copy.textContent = 'Copy'; copy.classList.remove('done'); status.textContent = ''; }, 2800);
+    });
+  }
+
+  // ---------- App Store ----------
+  // The tap is never held back: the link is copied (so the app can offer "Paste invite" on first
+  // launch), the cat starts her hop, and the browser follows the href at once.
+  function onStore() {
+    if (code) {
+      if (copyNow(link)) $('saved').textContent = 'Your invite is copied. Paste it in the app under Me > Invite friends.';
+    }
+    react('hop');
+  }
+  $('store').addEventListener('click', onStore);
+  $('store2').addEventListener('click', onStore);
+
+  // ---------- desktop: a QR code of this same link, made here in the browser ----------
+  var wide = window.matchMedia && window.matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+  function drawQr() {
+    if (!wide || !wide.matches || drawQr.done) return;
+    drawQr.done = true;
+    var s = document.createElement('script');
+    s.src = 'assets/qrcode.js';
+    s.onload = function () {
+      try {
+        var qr = window.qrcode(0, 'M');
+        qr.addData(link + (code && name ? '&n=' + encodeURIComponent(name) : ''));
+        qr.make();
+        var n = qr.getModuleCount(), d = '';
+        for (var r = 0; r < n; r++) for (var col = 0; col < n; col++) if (qr.isDark(r, col)) d += 'M' + (col + 2) + ' ' + (r + 2) + 'h1v1h-1z';
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 ' + (n + 4) + ' ' + (n + 4));
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', 'QR code for this invite link');
+        svg.setAttribute('shape-rendering', 'crispEdges');
+        var path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', '#24161C');
+        svg.appendChild(path);
+        $('qr-code').appendChild(svg);
+      } catch (e) { $('qr').hidden = true; }
+    };
+    s.onerror = function () { $('qr').hidden = true; };
+    document.head.appendChild(s);
+  }
+  drawQr();
+  if (wide && wide.addEventListener) wide.addEventListener('change', drawQr);
+
+  // ---------- open counter (off while PING_URL is empty) ----------
+  if (PING_URL && code) {
+    try {
+      var body = JSON.stringify({ code: code });
+      if (!(navigator.sendBeacon && navigator.sendBeacon(PING_URL, body))) {
+        fetch(PING_URL, { method: 'POST', body: body, keepalive: true, credentials: 'omit', mode: 'no-cors' }).catch(function () {});
+      }
+    } catch (e) {}
+  }
 })();
 </script>
 </body>
