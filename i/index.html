@@ -12,13 +12,15 @@
   The /i/CODE form works for people but previews poorly in chats: a preview
   robot gets the 404 page, not this one. Share the ?c= form.
 
-  No tracking scripts, no cookies, no outside requests. Fonts (Playfair Display
+  No tracking scripts, no cookies; one outside request, the anonymous open
+  count (PING_URL, see the script). Fonts (Playfair Display
   and Urbanist, both SIL Open Font License) and the QR code script
   (qrcode-generator, MIT) are served from /i/assets/.
 
-  If PING_URL is ever set in the script below, add its origin to connect-src.
+  The open counter (PING_URL in the script below) is the only outside request:
+  its origin is the one entry in connect-src besides 'self'.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://vibrant-rat-267.convex.site; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
@@ -260,16 +262,19 @@ footer a:focus-visible{border-radius:4px}
      ===================================================================== */
   var INVITE = { friendBonusTryOns: 2, redeemWindowDays: 7 };
 
-  /* Open counter, off for now (the endpoint does not exist yet).
-     When PING_URL is set, the page sends ONE request per page load:
+  /* Open counter (NailAI's Convex backend, convex/inviteOpens.ts in the app repo).
+     The page sends ONE request per page load that has a valid code:
        POST <PING_URL>
        Content-Type: text/plain;charset=UTF-8     (a "simple" request: no CORS preflight)
        body: {"code":"MAYA7K"}
-     Nothing else: no cookie, no identifier, no name, no referrer (the page sets
-     referrer=no-referrer). The server should answer 204, count the open for that
-     code, and not store the IP address. Remember to add the endpoint's origin to
-     connect-src in the Content-Security-Policy at the top of this file. */
-  var PING_URL = '';
+     Nothing else: no cookie, no identifier, no name, no referrer. The server
+     answers 204 (also for an unknown code), keeps a count per code per day and
+     does not store the IP address. It counts only requests whose Origin is
+     https://getnailai.app, so this is a CORS-mode fetch: a no-cors request or
+     sendBeacon would send "Origin: null" under referrer=no-referrer. Any failure
+     (offline, 404 before the backend is deployed, 429) is ignored silently.
+     Set PING_URL to '' to switch it off; keep connect-src in the CSP in step. */
+  var PING_URL = 'https://vibrant-rat-267.convex.site/invite/open';
 
   var SITE = 'https://getnailai.app';
   var CLIPS = { clap: { src: 'assets/cat-clap.webp', ms: 2750 }, hop: { src: 'assets/cat-hop.webp', ms: 4200 } };
@@ -468,12 +473,17 @@ footer a:focus-visible{border-radius:4px}
   if (wide && wide.addEventListener) wide.addEventListener('change', drawQr);
 
   // ---------- open counter (off while PING_URL is empty) ----------
-  if (PING_URL && code) {
+  if (PING_URL && code && window.fetch) {
     try {
-      var body = JSON.stringify({ code: code });
-      if (!(navigator.sendBeacon && navigator.sendBeacon(PING_URL, body))) {
-        fetch(PING_URL, { method: 'POST', body: body, keepalive: true, credentials: 'omit', mode: 'no-cors' }).catch(function () {});
-      }
+      fetch(PING_URL, {
+        method: 'POST',
+        body: JSON.stringify({ code: code }),
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store',
+        keepalive: true
+      }).catch(function () {});
     } catch (e) {}
   }
 })();
